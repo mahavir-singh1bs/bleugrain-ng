@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bleugrain-ng",
+      "runtimeExecutable": "/usr/local/bin/node",
+      "runtimeArgs": ["/Users/msingh/Projects/bleugrainws/bleugrain-ng/node_modules/@angular/cli/bin/ng.js", "serve"],
+      "port": 4200
+    }
+  ]
+}

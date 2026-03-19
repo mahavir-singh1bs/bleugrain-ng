@@ -1,0 +1,96 @@
+<div class="auth-split">
+
+  <!-- ── Left: green hero panel ───────────────────────── -->
+  <div class="auth-split__hero">
+    <div class="auth-split__hero-inner">
+      <a routerLink="/" class="auth-split__brand">
+        <img src="assets/img/logos/logo-two-bee-white-2-md.png" alt="Bleugrain" height="64">
+        <span class="auth-split__beta">Beta</span>
+      </a>
+
+      <h1>India's B2B<br>Grain Marketplace</h1>
+      <p>Connect farmers, traders and businesses directly. Get the best prices on wheat, rice, pulses, and more.</p>
+
+      <ul class="auth-split__features">
+        <li><mat-icon>check_circle</mat-icon> 10,000+ Products Listed</li>
+        <li><mat-icon>check_circle</mat-icon> 5,000+ Verified Farmers</li>
+        <li><mat-icon>check_circle</mat-icon> Realtime Bidding System</li>
+        <li><mat-icon>check_circle</mat-icon> Secure &amp; Transparent Trading</li>
+      </ul>
+
+      <div class="auth-split__hero-stats">
+        <div><strong>1,500+</strong><span>Brokers</span></div>
+        <div><strong>400+</strong><span>Supermarkets</span></div>
+        <div><strong>150+</strong><span>Districts</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: form panel ─────────────────────────────── -->
+  <div class="auth-split__form">
+    <div class="auth-card">
+
+      <!-- Breadcrumb -->
+      <div class="auth-card__breadcrumb">
+        <a routerLink="/">Home</a>
+        <span class="sep">/</span>
+        <span>Login</span>
+      </div>
+
+      <!-- Header -->
+      <div class="auth-card-header">
+        <img src="assets/img/logos/logo-two-bee-green-3-md.png" alt="Bleugrain" class="auth-logo">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your Bleugrain account</p>
+      </div>
+
+      <!-- Error alert -->
+      <div *ngIf="error" class="auth-alert auth-alert--error">
+        <mat-icon>error_outline</mat-icon>{{ error }}
+      </div>
+
+      <!-- Username -->
+      <div class="auth-field">
+        <label>Email / Username</label>
+        <div class="auth-input-group">
+          <span class="auth-input-icon"><mat-icon>person_outline</mat-icon></span>
+          <input class="auth-input" type="text" [(ngModel)]="credentials.username"
+                 placeholder="Enter your email or username">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="auth-input-group">
+          <span class="auth-input-icon"><mat-icon>lock_outline</mat-icon></span>
+          <input class="auth-input" [type]="hidePassword ? 'password' : 'text'"
+                 [(ngModel)]="credentials.password" placeholder="Enter your password"
+                 (keyup.enter)="login()">
+          <button class="auth-input-toggle" (click)="hidePassword=!hidePassword" type="button">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Forgot password -->
+      <div class="auth-forgot">
+        <a routerLink="/ForgotPasswd">Forgot password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button class="auth-btn-primary" (click)="login()" [disabled]="loading">
+        <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+        <span>Sign In</span>
+      </button>
+
+      <div class="auth-separator">or</div>
+
+      <p class="auth-footer-text">
+        New to Bleugrain? <a routerLink="/register">Create an account</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>

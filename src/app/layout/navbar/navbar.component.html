@@ -1,0 +1,418 @@
+<div class="bg-header">
+
+  <!-- ══════════════════════════════════════════
+       TOPBAR  (hidden on mobile < 768px)
+  ═══════════════════════════════════════════ -->
+  <div class="header-topbar">
+    <div class="header-container">
+      <span class="topbar-left">
+        <mat-icon class="topbar-phone-icon">phone</mat-icon>
+        Call us: +91 97170 75951
+      </span>
+
+      <ul class="topbar-links">
+
+        <!-- Currency (logged-in only) -->
+        <ng-container *ngIf="user$ | async">
+          <li class="topbar-dropdown">
+            <a class="topbar-dropdown__toggle">
+              INR <mat-icon class="topbar-chevron">expand_more</mat-icon>
+            </a>
+            <ul class="topbar-dropdown__menu">
+              <li><a href="#">INR <mat-icon class="topbar-check">check</mat-icon></a></li>
+              <li><a href="#">USD</a></li>
+              <li><a href="#">EUR</a></li>
+              <li><a href="#">GBP</a></li>
+            </ul>
+          </li>
+          <li class="sep">|</li>
+        </ng-container>
+
+        <!-- Language -->
+        <li class="topbar-dropdown">
+          <a class="topbar-dropdown__toggle">
+            English <mat-icon class="topbar-chevron">expand_more</mat-icon>
+          </a>
+          <ul class="topbar-dropdown__menu">
+            <li><a href="#">English <mat-icon class="topbar-check">check</mat-icon></a></li>
+            <li><a href="#">Spanish</a></li>
+            <li><a href="#">Russian</a></li>
+            <li><a href="#">German</a></li>
+          </ul>
+        </li>
+        <li class="sep">|</li>
+
+        <!-- Authenticated links -->
+        <ng-container *ngIf="user$ | async as user">
+          <!-- My Account dropdown (click-based) -->
+          <li class="topbar-dropdown topbar-dropdown--account">
+            <a class="topbar-dropdown__toggle" (click)="toggleTopbarMenu()">
+              My Account <mat-icon class="topbar-chevron">{{ topbarMenuOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </a>
+            <ul class="topbar-dropdown__menu" *ngIf="topbarMenuOpen">
+              <li><a routerLink="/profile/me"       (click)="closeTopbarMenu()"><mat-icon>person_outline</mat-icon> My Profile</a></li>
+              <li><a routerLink="/dashboard"        (click)="closeTopbarMenu()"><mat-icon>dashboard</mat-icon> Dashboard</a></li>
+              <li *ngIf="hasWishlistAccess(user)">
+                <a routerLink="/wishlist"           (click)="closeTopbarMenu()">
+                  <mat-icon>favorite_border</mat-icon> Wishlist
+                  <span class="topbar-badge topbar-badge--inline" *ngIf="(wishlistCount$ | async) as wc">{{ wc }}</span>
+                </a>
+              </li>
+              <li *ngIf="hasProductsAccess(user)">
+                <a routerLink="/profile/products"  (click)="closeTopbarMenu()"><mat-icon>inventory_2</mat-icon> My Products</a>
+              </li>
+              <li *ngIf="hasOrdersAccess(user)">
+                <a routerLink="/profile/orders"    (click)="closeTopbarMenu()"><mat-icon>local_shipping</mat-icon> My Orders</a>
+              </li>
+              <li *ngIf="hasDemandsAccess(user)">
+                <a routerLink="/profile/demands"   (click)="closeTopbarMenu()"><mat-icon>assignment</mat-icon> My Demands</a>
+              </li>
+              <li class="topbar-dropdown__divider"></li>
+              <li><a (click)="logout(); closeTopbarMenu()" class="topbar-signout"><mat-icon>logout</mat-icon> Sign Out</a></li>
+            </ul>
+          </li>
+          <ng-container *ngIf="hasBidsAccess(user)">
+            <li class="sep">|</li>
+            <li><a routerLink="/bidding">Bids</a></li>
+          </ng-container>
+          <ng-container *ngIf="isAdmin(user)">
+            <li class="sep">|</li>
+            <li><a routerLink="/services/companies">Services</a></li>
+          </ng-container>
+        </ng-container>
+
+        <!-- Guest links -->
+        <ng-container *ngIf="!(user$ | async)">
+          <li><a routerLink="/login">Login</a></li>
+          <li class="sep">|</li>
+          <li><a routerLink="/register">Register</a></li>
+        </ng-container>
+
+        <li class="sep">|</li>
+        <li><a routerLink="/others/faqs">Help</a></li>
+        <li class="sep">|</li>
+        <li><a routerLink="/bidding" class="topbar-btn-booking">Advanced Booking</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       MAIN HEADER: logo + search + cart
+  ═══════════════════════════════════════════ -->
+  <div class="header-main">
+    <div class="header-container header-main__inner">
+
+      <!-- Logo -->
+      <a routerLink="/" class="header-logo">
+        <img src="assets/img/logos/logo-two-bee-green-3-md.png" alt="Bleugrain" height="48">
+        <span class="beta-badge">Beta</span>
+      </a>
+
+      <!-- Search + actions pushed to the right -->
+      <div class="header-right">
+
+      <!-- Search (hidden on mobile; shown in mobile menu) -->
+      <div class="header-search">
+        <input type="text" [(ngModel)]="keywords" (keyup.enter)="search()"
+               placeholder="Search cereals, pulses, dry fruits…" class="header-search-input">
+        <button class="header-search-btn" (click)="search()" type="button">
+          <mat-icon class="search-icon">search</mat-icon>
+          <span class="search-go-text">Go!</span>
+        </button>
+      </div>
+
+      <!-- Right icons -->
+      <div class="header-actions">
+
+        <!-- Cart (authenticated, all screen sizes) -->
+        <ng-container *ngIf="user$ | async">
+          <a routerLink="/checkout" class="header-cart-icon" matTooltip="Grain Cart">
+            <mat-icon>shopping_cart</mat-icon>
+            <span class="cart-badge" *ngIf="(cartCount$ | async) as cc">{{ cc }}</span>
+          </a>
+        </ng-container>
+
+        <!-- ── Mobile-only account widget ────────────────────────────────
+             Shown only on small screens; desktop uses the topbar instead.
+        ─────────────────────────────────────────────────────────────────── -->
+        <div class="mobile-account">
+
+          <!-- Logged-in: avatar + name chip with dropdown -->
+          <ng-container *ngIf="user$ | async as user">
+            <div class="mobile-account__user" (click)="toggleAccountDropdown()">
+              <div class="mobile-account__avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <span class="mobile-account__name">{{ user.firstName }}</span>
+              <mat-icon class="mobile-account__chevron">
+                {{ accountDropdownOpen ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+
+            <!-- Dropdown panel -->
+            <div class="mobile-account__dropdown" *ngIf="accountDropdownOpen">
+              <a routerLink="/profile/me"       (click)="closeAccountDropdown()"><mat-icon>person_outline</mat-icon> My Profile</a>
+              <a routerLink="/dashboard"        (click)="closeAccountDropdown()"><mat-icon>dashboard</mat-icon> Dashboard</a>
+              <a *ngIf="hasWishlistAccess(user)" routerLink="/wishlist" (click)="closeAccountDropdown()">
+                <mat-icon>favorite_border</mat-icon> Wishlist
+                <span class="macc-badge" *ngIf="(wishlistCount$ | async) as wc">{{ wc }}</span>
+              </a>
+              <a *ngIf="hasProductsAccess(user)" routerLink="/profile/products" (click)="closeAccountDropdown()"><mat-icon>inventory_2</mat-icon> My Products</a>
+              <a *ngIf="hasOrdersAccess(user)"   routerLink="/profile/orders"   (click)="closeAccountDropdown()"><mat-icon>local_shipping</mat-icon> My Orders</a>
+              <a *ngIf="hasDemandsAccess(user)"  routerLink="/profile/demands"  (click)="closeAccountDropdown()"><mat-icon>assignment</mat-icon> My Demands</a>
+              <div class="macc-divider"></div>
+              <a (click)="logout()" class="macc-signout"><mat-icon>logout</mat-icon> Sign Out</a>
+            </div>
+          </ng-container>
+
+          <!-- Guest: Login + Register links -->
+          <ng-container *ngIf="!(user$ | async)">
+            <a routerLink="/login"    class="mobile-account__guest-link">Login</a>
+            <span class="mobile-account__sep">|</span>
+            <a routerLink="/register" class="mobile-account__guest-link">Register</a>
+          </ng-container>
+
+        </div>
+        <!-- ── end mobile account widget ── -->
+
+        <!-- Hamburger (mobile only) -->
+        <button class="hamburger" (click)="toggleMobileMenu()" aria-label="Toggle menu">
+          <mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+        </button>
+
+      </div>
+
+      </div><!-- /header-right -->
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DESKTOP CATEGORY NAV (hidden on mobile)
+  ═══════════════════════════════════════════ -->
+  <nav class="header-nav">
+    <div class="header-container">
+      <ul class="nav-list">
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/cereals">Cereals &amp; Pulses</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('flour grains')" style="cursor:pointer">Flour &amp; Grains</a></li>
+            <li><a (click)="searchKeyword('wheat')" style="cursor:pointer">Wheat</a></li>
+            <li><a (click)="searchKeyword('maize')" style="cursor:pointer">Maize</a></li>
+            <li><a (click)="searchKeyword('barley')" style="cursor:pointer">Barley</a></li>
+            <li><a (click)="searchKeyword('rice')" style="cursor:pointer">Rice</a></li>
+            <li><a (click)="searchKeyword('pulses')" style="cursor:pointer">Pulses</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a (click)="searchKeyword('dry fruits')" style="cursor:pointer">Dry Fruits</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('anjir')" style="cursor:pointer">Anjir</a></li>
+            <li><a (click)="searchKeyword('badam')" style="cursor:pointer">Badam</a></li>
+            <li><a (click)="searchKeyword('kaju')" style="cursor:pointer">Kaju</a></li>
+            <li><a (click)="searchKeyword('charoli')" style="cursor:pointer">Charoli</a></li>
+            <li><a (click)="searchKeyword('dates')" style="cursor:pointer">Dates</a></li>
+            <li><a (click)="searchKeyword('dried plum')" style="cursor:pointer">Dried Plum</a></li>
+            <li><a (click)="searchKeyword('raisins')" style="cursor:pointer">Raisins</a></li>
+            <li><a (click)="searchKeyword('pista')" style="cursor:pointer">Pista</a></li>
+            <li><a (click)="searchKeyword('kesar')" style="cursor:pointer">Kesar</a></li>
+            <li><a (click)="searchKeyword('walnuts')" style="cursor:pointer">Walnuts</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/fruits">Fruits</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('apples')" style="cursor:pointer">Apples</a></li>
+            <li><a (click)="searchKeyword('banana')" style="cursor:pointer">Banana</a></li>
+            <li><a (click)="searchKeyword('orange')" style="cursor:pointer">Orange</a></li>
+            <li><a (click)="searchKeyword('grapes')" style="cursor:pointer">Grapes</a></li>
+            <li><a (click)="searchKeyword('pomengranate')" style="cursor:pointer">Pomengranate</a></li>
+            <li><a (click)="searchKeyword('papaya')" style="cursor:pointer">Papaya</a></li>
+            <li><a (click)="searchKeyword('cherry')" style="cursor:pointer">Cherry</a></li>
+            <li><a (click)="searchKeyword('pineapple')" style="cursor:pointer">Pineapple</a></li>
+            <li><a (click)="searchKeyword('green fruits')" style="cursor:pointer">Others</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/oilseeds">Nuts &amp; Oilseeds</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('hazelnut')" style="cursor:pointer">Hazelnut</a></li>
+            <li><a (click)="searchKeyword('chia seeds')" style="cursor:pointer">Chia Seeds</a></li>
+            <li><a (click)="searchKeyword('horse gram')" style="cursor:pointer">Horsegram</a></li>
+            <li><a (click)="searchKeyword('mustard seeds')" style="cursor:pointer">Mustard Seeds</a></li>
+            <li><a (click)="searchKeyword('pigeon peas')" style="cursor:pointer">Pigeon Peas</a></li>
+            <li><a (click)="searchKeyword('pine nuts')" style="cursor:pointer">Pine Nuts</a></li>
+            <li><a (click)="searchKeyword('sesame seeds')" style="cursor:pointer">Sesame Seeds</a></li>
+            <li><a (click)="searchKeyword('sunflower seeds')" style="cursor:pointer">Sunflower Seeds</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/vegetables">Vegetables</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('beans')" style="cursor:pointer">Beans</a></li>
+            <li><a (click)="searchKeyword('brinjal')" style="cursor:pointer">Brinjal</a></li>
+            <li><a (click)="searchKeyword('cabbage')" style="cursor:pointer">Cabbage</a></li>
+            <li><a (click)="searchKeyword('capsicum')" style="cursor:pointer">Capsicum</a></li>
+            <li><a (click)="searchKeyword('cauliflower')" style="cursor:pointer">Cauliflower</a></li>
+            <li><a (click)="searchKeyword('chilli')" style="cursor:pointer">Chilli</a></li>
+            <li><a (click)="searchKeyword('cucumber')" style="cursor:pointer">Cucumber</a></li>
+            <li><a (click)="searchKeyword('garlic')" style="cursor:pointer">Garlic</a></li>
+            <li><a (click)="searchKeyword('ginger')" style="cursor:pointer">Ginger</a></li>
+            <li><a (click)="searchKeyword('onion')" style="cursor:pointer">Onion</a></li>
+            <li><a (click)="searchKeyword('tomato')" style="cursor:pointer">Tomato</a></li>
+            <li><a (click)="searchKeyword('potato')" style="cursor:pointer">Potato</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/spices">Spices &amp; Herbs</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('cinnamon')" style="cursor:pointer">Cinnamon</a></li>
+            <li><a (click)="searchKeyword('coriander')" style="cursor:pointer">Coriander</a></li>
+            <li><a (click)="searchKeyword('garam masala')" style="cursor:pointer">Garam Masala</a></li>
+            <li><a (click)="searchKeyword('mustard seed')" style="cursor:pointer">Mustard Seed</a></li>
+            <li><a (click)="searchKeyword('saffron')" style="cursor:pointer">Saffron</a></li>
+            <li><a (click)="searchKeyword('salt')" style="cursor:pointer">Salt</a></li>
+            <li><a (click)="searchKeyword('sesame seed')" style="cursor:pointer">Sesame Seed</a></li>
+            <li><a (click)="searchKeyword('staranise')" style="cursor:pointer">Staranise</a></li>
+            <li><a (click)="searchKeyword('turmeric')" style="cursor:pointer">Turmeric</a></li>
+            <li><a (click)="searchKeyword('white pepper')" style="cursor:pointer">White Pepper</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a routerLink="/search/grid/product/others">Others</a>
+          <ul class="nav-dropdown">
+            <li><a (click)="searchKeyword('organic')" style="cursor:pointer">Organic Products</a></li>
+            <li><a (click)="searchKeyword('herbs')" style="cursor:pointer">Herbs</a></li>
+            <li><a (click)="searchKeyword('sugar')" style="cursor:pointer">Sugar</a></li>
+            <li><a (click)="searchKeyword('tea')" style="cursor:pointer">Tea &amp; Coffee</a></li>
+          </ul>
+        </li>
+
+
+      </ul>
+    </div>
+  </nav>
+
+</div><!-- /bg-header -->
+
+<!-- ══════════════════════════════════════════
+     MOBILE MENU BACKDROP
+═══════════════════════════════════════════ -->
+<div class="mobile-backdrop" *ngIf="mobileMenuOpen" (click)="closeMobileMenu()"></div>
+
+<!-- ══════════════════════════════════════════
+     MOBILE SLIDE-IN MENU
+═══════════════════════════════════════════ -->
+<div class="mobile-menu" [class.mobile-menu--open]="mobileMenuOpen">
+
+  <!-- Search -->
+  <div class="mm-search">
+    <input type="text" [(ngModel)]="keywords" (keyup.enter)="search()"
+           placeholder="Search cereals, pulses…" class="mm-search-input">
+    <button (click)="search()" class="mm-search-btn" type="button">
+      <mat-icon>search</mat-icon>
+    </button>
+  </div>
+
+  <!-- Categories accordion -->
+  <div class="mm-section-label">Shop by Category</div>
+
+  <div class="mm-accordion">
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('cereals')">
+        Cereals &amp; Pulses <mat-icon>{{ isCategoryOpen('cereals') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('cereals')">
+        <a (click)="searchKeyword('wheat')">Wheat</a>
+        <a (click)="searchKeyword('maize')">Maize</a>
+        <a (click)="searchKeyword('barley')">Barley</a>
+        <a (click)="searchKeyword('rice')">Rice</a>
+        <a (click)="searchKeyword('pulses')">Pulses</a>
+        <a (click)="searchKeyword('flour grains')">Flour &amp; Grains</a>
+      </div>
+    </div>
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('dryfruits')">
+        Dry Fruits <mat-icon>{{ isCategoryOpen('dryfruits') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('dryfruits')">
+        <a (click)="searchKeyword('badam')">Badam</a>
+        <a (click)="searchKeyword('kaju')">Kaju</a>
+        <a (click)="searchKeyword('dates')">Dates</a>
+        <a (click)="searchKeyword('raisins')">Raisins</a>
+        <a (click)="searchKeyword('pista')">Pista</a>
+        <a (click)="searchKeyword('walnuts')">Walnuts</a>
+        <a (click)="searchKeyword('kesar')">Kesar</a>
+      </div>
+    </div>
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('fruits')">
+        Fruits <mat-icon>{{ isCategoryOpen('fruits') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('fruits')">
+        <a (click)="searchKeyword('apples')">Apples</a>
+        <a (click)="searchKeyword('banana')">Banana</a>
+        <a (click)="searchKeyword('orange')">Orange</a>
+        <a (click)="searchKeyword('grapes')">Grapes</a>
+        <a (click)="searchKeyword('papaya')">Papaya</a>
+        <a (click)="searchKeyword('pineapple')">Pineapple</a>
+      </div>
+    </div>
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('oilseeds')">
+        Nuts &amp; Oilseeds <mat-icon>{{ isCategoryOpen('oilseeds') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('oilseeds')">
+        <a (click)="searchKeyword('mustard seeds')">Mustard Seeds</a>
+        <a (click)="searchKeyword('sesame seeds')">Sesame Seeds</a>
+        <a (click)="searchKeyword('sunflower seeds')">Sunflower Seeds</a>
+        <a (click)="searchKeyword('chia seeds')">Chia Seeds</a>
+        <a (click)="searchKeyword('hazelnut')">Hazelnut</a>
+      </div>
+    </div>
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('vegetables')">
+        Vegetables <mat-icon>{{ isCategoryOpen('vegetables') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('vegetables')">
+        <a (click)="searchKeyword('onion')">Onion</a>
+        <a (click)="searchKeyword('tomato')">Tomato</a>
+        <a (click)="searchKeyword('potato')">Potato</a>
+        <a (click)="searchKeyword('garlic')">Garlic</a>
+        <a (click)="searchKeyword('ginger')">Ginger</a>
+        <a (click)="searchKeyword('chilli')">Chilli</a>
+      </div>
+    </div>
+
+    <div class="mm-acc-item">
+      <button class="mm-acc-head" (click)="toggleCategory('spices')">
+        Spices &amp; Herbs <mat-icon>{{ isCategoryOpen('spices') ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+      <div class="mm-acc-body" *ngIf="isCategoryOpen('spices')">
+        <a (click)="searchKeyword('turmeric')">Turmeric</a>
+        <a (click)="searchKeyword('coriander')">Coriander</a>
+        <a (click)="searchKeyword('saffron')">Saffron</a>
+        <a (click)="searchKeyword('cinnamon')">Cinnamon</a>
+        <a (click)="searchKeyword('garam masala')">Garam Masala</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Help link at the bottom of the menu -->
+  <div class="mm-links">
+    <a routerLink="/others/faqs" (click)="closeMobileMenu()"><mat-icon>help_outline</mat-icon> Help</a>
+  </div>
+
+</div>

@@ -1,0 +1,88 @@
+<div style="padding:16px;max-width:1100px;margin:0 auto">
+  <button mat-button (click)="goBack()" style="margin-bottom:16px">
+    <mat-icon>arrow_back</mat-icon> Back to results
+  </button>
+
+  <!-- Loading -->
+  <div *ngIf="loading" style="text-align:center;padding:64px">
+    <mat-spinner diameter="48" style="margin:0 auto"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <mat-card *ngIf="error && !loading" style="background:#fce4ec;color:#c62828;padding:16px">
+    <mat-card-content>
+      <mat-icon style="vertical-align:middle;margin-right:8px">error</mat-icon>{{ error }}
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Product detail -->
+  <div *ngIf="product && !loading" style="display:flex;gap:24px;flex-wrap:wrap">
+    <!-- Image -->
+    <div style="flex:0 0 380px;max-width:100%">
+      <img [src]="getImageUrl()"
+           style="width:100%;max-height:400px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)"
+           onerror="this.src='assets/img/farming/DSCN0393.JPG'" alt="{{ product.name }}">
+    </div>
+
+    <!-- Details -->
+    <div style="flex:1;min-width:280px">
+      <mat-chip style="margin-bottom:12px">{{ product.category?.name }}</mat-chip>
+      <h2 style="margin:8px 0 8px;font-weight:700">{{ product.name }}</h2>
+      <p *ngIf="product.description" style="color:#555;margin-bottom:16px">{{ product.description }}</p>
+
+      <!-- Price & Quantity cards -->
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <mat-card style="flex:1;min-width:140px;text-align:center">
+          <mat-card-content style="padding:16px">
+            <p style="margin:0 0 4px;color:#666;font-size:.8rem">Price</p>
+            <h3 style="margin:0;color:#72c02c;font-weight:700">&#8377;{{ product.latestPrice?.price | number }}</h3>
+            <p style="margin:4px 0 0;font-size:.75rem;color:#888">
+              Min: &#8377;{{ product.latestPrice?.minPrice | number }} /
+              Max: &#8377;{{ product.latestPrice?.maxPrice | number }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+        <mat-card style="flex:1;min-width:140px;text-align:center">
+          <mat-card-content style="padding:16px">
+            <p style="margin:0 0 4px;color:#666;font-size:.8rem">Available Quantity</p>
+            <h3 style="margin:0;font-weight:700">{{ product.quantity?.quantity }}</h3>
+            <p style="margin:4px 0 0;font-size:.75rem;color:#888">{{ product.quantity?.unit }}</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Seller info -->
+      <mat-card style="margin-bottom:16px">
+        <mat-card-content style="padding:16px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <img [src]="product.owner?.defaultImage?.filepath || 'assets/img/default-avatar.png'"
+                 style="width:48px;height:48px;border-radius:50%;object-fit:cover"
+                 onerror="this.src='assets/img/avatars/default-avatar.png'" alt="seller">
+            <div>
+              <p style="margin:0;font-weight:600">{{ product.owner?.firstName }} {{ product.owner?.lastName }}</p>
+              <p style="margin:2px 0 0;color:#666;font-size:.85rem">Seller &middot; {{ product.owner?.userNo }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Posted date -->
+      <p style="color:#888;font-size:.85rem;margin-bottom:16px">
+        <mat-icon style="font-size:16px;vertical-align:middle;margin-right:4px">calendar_today</mat-icon>
+        Posted: {{ product.dateCreated | date:'dd MMMM yyyy' }}
+      </p>
+
+      <mat-divider style="margin-bottom:20px"></mat-divider>
+
+      <!-- Action buttons -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button mat-raised-button color="primary" (click)="addToCart()" style="min-width:140px">
+          <mat-icon>add_shopping_cart</mat-icon> Add to Cart
+        </button>
+        <button mat-stroked-button color="warn" (click)="addToWishlist()" style="min-width:140px">
+          <mat-icon>favorite_border</mat-icon> Wishlist
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

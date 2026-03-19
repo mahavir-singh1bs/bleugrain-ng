@@ -1,0 +1,139 @@
+<div class="pp-page">
+
+  <!-- Breadcrumb -->
+  <div class="pp-breadcrumb">
+    <div class="pp-breadcrumb__inner">
+      <h1>My Products</h1>
+      <nav class="pp-breadcrumb__trail">
+        <a routerLink="/">Home</a><span>/</span>
+        <a routerLink="/dashboard">My Account</a><span>/</span>
+        <span>Products</span>
+      </nav>
+    </div>
+  </div>
+
+  <div class="pp-shell">
+
+    <!-- Sidebar -->
+    <app-profile-sidebar activePage="products"></app-profile-sidebar>
+
+    <!-- Content -->
+    <div class="pp-content">
+      <div class="pp-panel">
+
+        <!-- Panel header -->
+        <div class="pp-panel__head">
+          <div class="pp-panel__title">
+            <mat-icon>inventory_2</mat-icon> My Products
+            <span style="font-size:.82rem;color:#777;font-weight:400;margin-left:4px" *ngIf="!loading">
+              ({{ totalRecords }} total)
+            </span>
+          </div>
+          <div class="pp-panel__actions">
+            <!-- Search -->
+            <div class="pp-search">
+              <input type="text" [(ngModel)]="keyword" (keyup.enter)="search()" placeholder="Search products…">
+              <button (click)="search()"><mat-icon>search</mat-icon></button>
+            </div>
+            <!-- Add new -->
+            <a routerLink="/services/products" class="pp-btn pp-btn--primary">
+              <mat-icon>add</mat-icon> Add New
+            </a>
+          </div>
+        </div>
+
+        <!-- Panel body -->
+        <div class="pp-panel__body">
+
+          <!-- Loading -->
+          <div class="pp-loading" *ngIf="loading">
+            <mat-spinner diameter="40" style="margin:0 auto"></mat-spinner>
+            <p>Loading products…</p>
+          </div>
+
+          <!-- Card grid -->
+          <div class="pp-card-grid" *ngIf="!loading && products.length > 0">
+            <div class="pp-item-card" *ngFor="let p of products">
+
+              <!-- Image -->
+              <div class="pp-item-card__img">
+                <img [src]="getImageUrl(p)"
+                     onerror="this.src='assets/img/farming/DSCN0393.JPG'"
+                     [alt]="p.name">
+              </div>
+
+              <!-- Body -->
+              <div style="flex:1;display:flex;flex-direction:column">
+                <div class="pp-item-card__body">
+                  <a class="pp-item-card__name"
+                     [routerLink]="['/search/product']"
+                     [queryParams]="{uniqueId: p.uniqueId}">
+                    {{ p.name }}
+                  </a>
+                  <div class="pp-item-card__meta">
+                    <mat-icon>category</mat-icon>
+                    {{ p.category?.name || '—' }}
+                  </div>
+                  <div class="pp-item-card__meta">
+                    <mat-icon>scale</mat-icon>
+                    {{ p.quantity?.quantity }} {{ p.quantity?.unit }}
+                  </div>
+                  <div class="pp-item-card__meta">
+                    <mat-icon>calendar_today</mat-icon>
+                    {{ p.dateCreated ? (p.dateCreated | date:'dd MMM yyyy') : '—' }}
+                  </div>
+                  <div style="margin-top:6px">
+                    <span class="pp-status" [ngClass]="getStatusClass(p.status)">
+                      {{ p.status || 'Active' }}
+                    </span>
+                  </div>
+                  <div class="pp-item-card__price">
+                    &#8377;{{ p.latestPrice?.price | number }}
+                    <span style="font-size:.78rem;color:#777;font-weight:400">/ {{ p.quantity?.unit }}</span>
+                  </div>
+                </div>
+
+                <!-- Footer actions -->
+                <div class="pp-item-card__foot">
+                  <a [routerLink]="['/search/product']" [queryParams]="{uniqueId: p.uniqueId}"
+                     class="pp-item-card__icon-btn" matTooltip="View">
+                    <mat-icon>visibility</mat-icon> View
+                  </a>
+                  <button class="pp-item-card__icon-btn" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon> Edit
+                  </button>
+                  <button class="pp-item-card__icon-btn pp-item-card__icon-btn--danger"
+                          matTooltip="Delete" (click)="remove(p.uniqueId)">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Empty -->
+          <div class="pp-empty" *ngIf="!loading && products.length === 0">
+            <mat-icon>inventory_2</mat-icon>
+            <h3>No products yet</h3>
+            <p>You haven't listed any products. Click "Add New" to get started.</p>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pp-pagination" *ngIf="totalPage > 1 && !loading">
+            <button (click)="prevPage()" [disabled]="pageNumber === 0">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button *ngFor="let p of pages"
+                    [class.active]="pageNumber === p - 1"
+                    (click)="moveTo(p)">{{ p }}</button>
+            <button (click)="nextPage()" [disabled]="pageNumber + 1 === totalPage">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- /content -->
+  </div><!-- /shell -->
+</div>

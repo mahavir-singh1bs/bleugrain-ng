@@ -1,0 +1,139 @@
+<div class="pp-page">
+
+  <!-- Breadcrumb -->
+  <div class="pp-breadcrumb">
+    <div class="pp-breadcrumb__inner">
+      <h1>My Demands</h1>
+      <nav class="pp-breadcrumb__trail">
+        <a routerLink="/">Home</a><span>/</span>
+        <a routerLink="/dashboard">My Account</a><span>/</span>
+        <span>Demands</span>
+      </nav>
+    </div>
+  </div>
+
+  <div class="pp-shell">
+
+    <!-- Sidebar -->
+    <app-profile-sidebar activePage="demands"></app-profile-sidebar>
+
+    <!-- Content -->
+    <div class="pp-content">
+      <div class="pp-panel">
+
+        <!-- Panel header -->
+        <div class="pp-panel__head">
+          <div class="pp-panel__title">
+            <mat-icon>assignment</mat-icon> My Demands
+            <span style="font-size:.82rem;color:#777;font-weight:400;margin-left:4px" *ngIf="!loading">
+              ({{ totalRecords }} total)
+            </span>
+          </div>
+          <div class="pp-panel__actions">
+            <!-- Search -->
+            <div class="pp-search">
+              <input type="text" [(ngModel)]="keyword" (keyup.enter)="search()" placeholder="Search demands…">
+              <button (click)="search()"><mat-icon>search</mat-icon></button>
+            </div>
+            <!-- Add new -->
+            <a routerLink="/services/demands" class="pp-btn pp-btn--primary">
+              <mat-icon>add</mat-icon> Add New
+            </a>
+          </div>
+        </div>
+
+        <!-- Panel body -->
+        <div class="pp-panel__body">
+
+          <!-- Loading -->
+          <div class="pp-loading" *ngIf="loading">
+            <mat-spinner diameter="40" style="margin:0 auto"></mat-spinner>
+            <p>Loading demands…</p>
+          </div>
+
+          <!-- Card grid -->
+          <div class="pp-card-grid" *ngIf="!loading && demands.length > 0">
+            <div class="pp-item-card" *ngFor="let d of demands">
+
+              <!-- Image -->
+              <div class="pp-item-card__img">
+                <img [src]="getImageUrl(d)"
+                     onerror="this.src='assets/img/farming/DSCN0393.JPG'"
+                     [alt]="d.name">
+              </div>
+
+              <!-- Body -->
+              <div style="flex:1;display:flex;flex-direction:column">
+                <div class="pp-item-card__body">
+                  <span class="pp-item-card__name">{{ d.name }}</span>
+                  <div class="pp-item-card__meta" *ngIf="d.category?.name">
+                    <mat-icon>category</mat-icon>
+                    {{ d.category?.name }}
+                  </div>
+                  <div class="pp-item-card__meta" *ngIf="d.deliveryAddress?.city">
+                    <mat-icon>location_on</mat-icon>
+                    {{ d.deliveryAddress!.city }}<ng-container *ngIf="d.deliveryAddress?.country?.name">, {{ d.deliveryAddress!.country!.name }}</ng-container>
+                  </div>
+                  <div class="pp-item-card__meta" *ngIf="d.quantity?.quantity">
+                    <mat-icon>scale</mat-icon>
+                    {{ d.quantity?.quantity }} {{ d.quantity?.unit }}
+                  </div>
+                  <div class="pp-item-card__meta" *ngIf="d.deliveryDate">
+                    <mat-icon>event</mat-icon>
+                    Delivery: {{ d.deliveryDate | date:'dd MMM yyyy' }}
+                  </div>
+                  <div class="pp-item-card__meta" *ngIf="d.requestDate">
+                    <mat-icon>calendar_today</mat-icon>
+                    Requested: {{ d.requestDate | date:'dd MMM yyyy' }}
+                  </div>
+                  <div style="margin-top:6px">
+                    <span class="pp-status" [ngClass]="getStatusClass(d.status)">
+                      {{ d.status || 'Open' }}
+                    </span>
+                  </div>
+                  <div class="pp-item-card__price" *ngIf="d.latestPrice?.price">
+                    &#8377;{{ d.latestPrice?.price | number }}
+                    <span style="font-size:.78rem;color:#777;font-weight:400">/ {{ d.quantity?.unit }}</span>
+                  </div>
+                </div>
+
+                <!-- Footer actions -->
+                <div class="pp-item-card__foot">
+                  <button class="pp-item-card__icon-btn" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon> Edit
+                  </button>
+                  <button class="pp-item-card__icon-btn pp-item-card__icon-btn--danger"
+                          matTooltip="Delete" (click)="remove(d.uniqueId)">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Empty -->
+          <div class="pp-empty" *ngIf="!loading && demands.length === 0">
+            <mat-icon>assignment</mat-icon>
+            <h3>No demands yet</h3>
+            <p>You haven't posted any demands. Click "Add New" to create one.</p>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pp-pagination" *ngIf="totalPage > 1 && !loading">
+            <button (click)="prevPage()" [disabled]="pageNumber === 0">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button *ngFor="let p of pages"
+                    [class.active]="pageNumber === p - 1"
+                    (click)="moveTo(p)">{{ p }}</button>
+            <button (click)="nextPage()" [disabled]="pageNumber + 1 === totalPage">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- /content -->
+  </div><!-- /shell -->
+</div>

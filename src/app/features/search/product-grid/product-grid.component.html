@@ -1,0 +1,268 @@
+<div class="sf-page">
+
+  <!-- Breadcrumb -->
+  <div class="sf-breadcrumb">
+    <div class="sf-breadcrumb__inner">
+      <h1>Search Results</h1>
+      <nav class="sf-breadcrumb__trail">
+        <a routerLink="/">Home</a>
+        <span>/</span>
+        <a routerLink="/search/grid/product/all">Products</a>
+        <span>/</span>
+        <span>{{ keyword || 'All Products' }}</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Main shell -->
+  <div class="sf-shell">
+
+    <!-- ── Sidebar overlay (mobile) ── -->
+    <div class="sf-overlay" *ngIf="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+    <!-- ── Filter Sidebar ── -->
+    <aside class="sf-sidebar" [class.open]="sidebarOpen">
+
+      <div class="sf-sidebar__head">
+        <h2><mat-icon style="font-size:18px;vertical-align:middle;margin-right:6px">filter_list</mat-icon>Filter By</h2>
+        <button class="sf-close-btn" (click)="sidebarOpen = false">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Categories -->
+      <div class="sf-sidebar__panel">
+        <div class="sf-sidebar__panel-hd" (click)="toggleSection('categories')">
+          Categories
+          <mat-icon class="chevron" [class.open]="sections['categories']">expand_more</mat-icon>
+        </div>
+        <div class="sf-sidebar__panel-body" *ngIf="sections['categories']">
+          <ul class="sf-filter-list">
+            <li>
+              <label>
+                <input type="radio" name="cat" [value]="''" [(ngModel)]="selectedCategoryId"
+                       (change)="filterByCategory('')">
+                All Categories
+              </label>
+            </li>
+            <li *ngFor="let cat of categories">
+              <label>
+                <input type="radio" name="cat" [value]="cat.uniqueId" [(ngModel)]="selectedCategoryId"
+                       (change)="filterByCategory(cat.uniqueId)">
+                {{ cat.name }}
+              </label>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Price Range -->
+      <div class="sf-sidebar__panel">
+        <div class="sf-sidebar__panel-hd" (click)="toggleSection('price')">
+          Price Range
+          <mat-icon class="chevron" [class.open]="sections['price']">expand_more</mat-icon>
+        </div>
+        <div class="sf-sidebar__panel-body" *ngIf="sections['price']">
+          <ul class="sf-filter-list">
+            <li *ngFor="let r of priceRanges; let i = index">
+              <label>
+                <input type="radio" name="price" [value]="i"
+                       [(ngModel)]="selectedPriceIndex"
+                       (change)="filterResults()">
+                {{ r.label }}
+              </label>
+            </li>
+            <li *ngIf="selectedPriceIndex !== null">
+              <label style="color:#e53935;font-size:.8rem;cursor:pointer"
+                     (click)="selectedPriceIndex = null; filterResults()">
+                ✕ Clear price filter
+              </label>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Quantity Range -->
+      <div class="sf-sidebar__panel">
+        <div class="sf-sidebar__panel-hd" (click)="toggleSection('quantity')">
+          Quantity
+          <mat-icon class="chevron" [class.open]="sections['quantity']">expand_more</mat-icon>
+        </div>
+        <div class="sf-sidebar__panel-body" *ngIf="sections['quantity']">
+          <ul class="sf-filter-list">
+            <li *ngFor="let r of quantityRanges; let i = index">
+              <label>
+                <input type="radio" name="qty" [value]="i"
+                       [(ngModel)]="selectedQuantityIndex"
+                       (change)="filterResults()">
+                {{ r.label }}
+              </label>
+            </li>
+            <li *ngIf="selectedQuantityIndex !== null">
+              <label style="color:#e53935;font-size:.8rem;cursor:pointer"
+                     (click)="selectedQuantityIndex = null; filterResults()">
+                ✕ Clear quantity filter
+              </label>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <button class="sf-sidebar__reset" (click)="resetFilters()">
+        Reset All Filters
+      </button>
+
+    </aside><!-- /sidebar -->
+
+    <!-- ── Content ── -->
+    <div class="sf-content">
+
+      <!-- Toolbar -->
+      <div class="sf-toolbar">
+        <div class="sf-toolbar__left">
+          <!-- Mobile filter toggle -->
+          <button class="sf-filter-toggle" (click)="sidebarOpen = true">
+            <mat-icon>tune</mat-icon>
+            Filters
+            <span class="sf-badge" *ngIf="activeFilterCount > 0">{{ activeFilterCount }}</span>
+          </button>
+
+          <!-- Search box -->
+          <div class="sf-search-box">
+            <input type="text" [(ngModel)]="keyword" (keyup.enter)="search()"
+                   placeholder="Search products...">
+            <button (click)="search()">
+              <mat-icon>search</mat-icon>
+            </button>
+          </div>
+
+          <!-- Result count -->
+          <span class="sf-toolbar__results" *ngIf="!loading">
+            <strong>{{ totalRecords }}</strong> result{{ totalRecords !== 1 ? 's' : '' }}
+            <ng-container *ngIf="keyword"> for "<strong>{{ keyword }}</strong>"</ng-container>
+          </span>
+        </div>
+
+        <div class="sf-toolbar__right">
+          <!-- Sort -->
+          <select class="sf-sort-select" [(ngModel)]="selectedSortIndex" (change)="onSortChange()">
+            <option *ngFor="let o of sortOptions; let i = index" [value]="i">{{ o.label }}</option>
+          </select>
+
+          <!-- Page size -->
+          <select class="sf-size-select" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+            <option *ngFor="let s of pageSizeOptions" [value]="s">Show {{ s }}</option>
+          </select>
+
+          <!-- View toggle -->
+          <div class="sf-view-btns">
+            <button (click)="switchView('list')" matTooltip="List view">
+              <mat-icon>view_list</mat-icon>
+            </button>
+            <button class="active" matTooltip="Grid view">
+              <mat-icon>grid_view</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active filter chips -->
+      <div class="sf-active-filters" *ngIf="activeFilterCount > 0">
+        <div class="sf-chip" *ngIf="selectedCategoryId">
+          <mat-icon style="font-size:13px;width:13px;height:13px">category</mat-icon>
+          {{ selectedCategoryName }}
+          <button (click)="filterByCategory('')"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="sf-chip" *ngIf="selectedPriceIndex !== null">
+          <mat-icon style="font-size:13px;width:13px;height:13px">payments</mat-icon>
+          {{ priceRanges[selectedPriceIndex!].label }}
+          <button (click)="selectedPriceIndex = null; filterResults()"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="sf-chip" *ngIf="selectedQuantityIndex !== null">
+          <mat-icon style="font-size:13px;width:13px;height:13px">scale</mat-icon>
+          Qty: {{ quantityRanges[selectedQuantityIndex!].label }}
+          <button (click)="selectedQuantityIndex = null; filterResults()"><mat-icon>close</mat-icon></button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="sf-loading" *ngIf="loading">
+        <mat-spinner diameter="48" style="margin:0 auto"></mat-spinner>
+        <p>Loading products…</p>
+      </div>
+
+      <!-- Grid -->
+      <div class="sf-grid" *ngIf="!loading">
+
+        <div class="sf-card" *ngFor="let p of filteredProducts">
+          <div class="sf-card__img-wrap">
+            <img [src]="getImageUrl(p)"
+                 onerror="this.src='assets/img/farming/DSCN0393.JPG'"
+                 [alt]="p.name">
+            <div class="sf-card__badge-new" *ngIf="p.recent">New</div>
+            <div class="sf-card__actions-overlay">
+              <button (click)="$event.preventDefault()">
+                <mat-icon>add_shopping_cart</mat-icon> Add to Cart
+              </button>
+              <button class="wishlist-btn" (click)="$event.preventDefault()">
+                <mat-icon>favorite_border</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="sf-card__body">
+            <div class="sf-card__category">{{ p.category?.name }}</div>
+            <h3 class="sf-card__name">{{ p.name }}</h3>
+            <div class="sf-card__qty">
+              <mat-icon style="font-size:14px;width:14px;height:14px;vertical-align:middle">scale</mat-icon>
+              {{ getQtyDisplay(p) }}
+            </div>
+            <div class="sf-stars">
+              <mat-icon *ngFor="let s of [1,2,3,4,5]"
+                [class.filled]="(p.totalRating || 0) >= s">star</mat-icon>
+            </div>
+            <div class="sf-card__price">&#8377;{{ p.latestPrice?.price | number }}</div>
+            <div class="sf-card__seller">
+              <mat-icon style="font-size:13px;width:13px;height:13px;vertical-align:middle">person</mat-icon>
+              {{ p.owner?.firstName }} {{ p.owner?.lastName }}
+            </div>
+          </div>
+
+          <div class="sf-card__footer">
+            <a class="sf-card__view-btn"
+               [routerLink]="['/search/product']"
+               [queryParams]="{uniqueId: p.uniqueId, layout: 'grid', keywords: keyword}">
+              View Details
+            </a>
+            <button class="sf-card__icon-btn" matTooltip="Add to wishlist">
+              <mat-icon>favorite_border</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="sf-empty" *ngIf="filteredProducts.length === 0">
+          <mat-icon>search_off</mat-icon>
+          <h3>No products found</h3>
+          <p>Try adjusting your search terms or filters.</p>
+        </div>
+
+      </div><!-- /grid -->
+
+      <!-- Pagination -->
+      <div class="sf-pagination" *ngIf="totalPage > 1 && !loading">
+        <button (click)="prevPage()" [disabled]="pageNumber === 0">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button *ngFor="let p of pages"
+                [class.active]="pageNumber === p - 1"
+                (click)="moveTo(p)">{{ p }}</button>
+        <button (click)="nextPage()" [disabled]="pageNumber + 1 === totalPage">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /shell -->
+</div>

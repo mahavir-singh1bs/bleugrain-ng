@@ -1,0 +1,108 @@
+<!-- Breadcrumb -->
+<div class="pg-breadcrumb">
+  <div class="pg-container">
+    <a routerLink="/">Home</a>
+    <span class="sep">›</span>
+    <span>Wishlist</span>
+  </div>
+</div>
+
+<div class="pg-body">
+  <div class="pg-container">
+
+    <!-- Page header -->
+    <div class="pg-header">
+      <div class="pg-header__title">
+        <mat-icon class="pg-header__icon">favorite</mat-icon>
+        <h2>My Wishlist</h2>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="pg-loading">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+
+    <ng-container *ngIf="!loading">
+
+      <!-- Products section -->
+      <ng-container *ngIf="(wishlist.products?.length ?? 0) > 0">
+        <div class="pg-section-label">
+          Products <span class="pg-badge">{{ wishlist.products.length }}</span>
+        </div>
+
+        <div class="wl-grid">
+          <div class="wl-card" *ngFor="let p of wishlist.products">
+            <div class="wl-card__img-wrap">
+              <img class="wl-card__img"
+                   [src]="getImageUrl(p)"
+                   onerror="this.src='assets/img/farming/DSCN0393.JPG'"
+                   [alt]="p.name">
+              <span class="wl-card__badge" *ngIf="p.category?.name">{{ p.category?.name }}</span>
+            </div>
+
+            <div class="wl-card__body">
+              <h3 class="wl-card__name">{{ p.name }}</h3>
+              <div class="wl-card__qty" *ngIf="p.quantity">
+                {{ p.quantity.quantity }} {{ p.quantity.unit }}
+              </div>
+              <div class="wl-card__price" *ngIf="p.latestPrice?.price">
+                &#8377;{{ p.latestPrice?.price | number }}
+                <span class="wl-card__unit" *ngIf="p.quantity?.unit">/ {{ p.quantity?.unit }}</span>
+              </div>
+              <div class="wl-card__seller" *ngIf="p.owner?.firstName">
+                <mat-icon class="wl-card__seller-icon">storefront</mat-icon>
+                {{ p.owner?.firstName }} {{ p.owner?.lastName }}
+              </div>
+            </div>
+
+            <div class="wl-card__actions">
+              <button class="pg-btn-primary wl-card__btn" (click)="addToCart(p)">
+                <mat-icon>add_shopping_cart</mat-icon>
+                Add to Cart
+              </button>
+              <button class="wl-card__remove" (click)="removeProduct(p)" matTooltip="Remove from wishlist">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Demands section -->
+      <ng-container *ngIf="(wishlist.demands?.length ?? 0) > 0">
+        <div class="pg-section-label" [style.margin-top]="wishlist.products.length > 0 ? '32px' : '0'">
+          Demands <span class="pg-badge">{{ wishlist.demands.length }}</span>
+        </div>
+
+        <div class="demand-list">
+          <div class="demand-row" *ngFor="let d of wishlist.demands">
+            <div class="demand-row__icon-wrap">
+              <mat-icon class="demand-row__icon">assignment</mat-icon>
+            </div>
+            <div class="demand-row__body">
+              <h3 class="demand-row__name">{{ d.name }}</h3>
+              <div class="demand-row__meta">
+                <span *ngIf="d.quantity">Needs: {{ d.quantity.quantity }} {{ d.quantity.unit }}</span>
+                <span *ngIf="d.latestPrice?.maxPrice" class="demand-row__price">
+                  Max &#8377;{{ d.latestPrice?.maxPrice | number }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Empty state -->
+      <div *ngIf="(wishlist.products?.length ?? 0) === 0 && (wishlist.demands?.length ?? 0) === 0"
+           class="pg-empty">
+        <mat-icon class="pg-empty__icon">favorite_border</mat-icon>
+        <p>Your wishlist is empty.</p>
+        <a routerLink="/search/grid/product/all" class="pg-btn-primary pg-btn-primary--inline">
+          Browse Products
+        </a>
+      </div>
+
+    </ng-container>
+  </div>
+</div>

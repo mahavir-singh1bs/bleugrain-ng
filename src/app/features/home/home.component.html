@@ -1,0 +1,126 @@
+<!-- ── Hero search (below navbar, above category grid) ── -->
+<div class="hero-section">
+  <div style="max-width:760px;margin:0 auto;text-align:center">
+    <h1 style="margin:0 0 8px;font-size:2rem;font-weight:700;color:#fff">India's B2B Grain Marketplace</h1>
+    <p style="margin:0 0 24px;font-size:1.05rem;color:rgba(255,255,255,.85)">
+      Buy &amp; sell wheat, rice, pulses and more — directly from farmers.
+    </p>
+    <div class="hero-search-bar">
+      <input type="text" [(ngModel)]="keywords" (keyup.enter)="search()"
+             placeholder="Search cereals, pulses, dry fruits…" class="hero-search-input">
+      <button class="hero-search-btn" (click)="search()" type="button">
+        <mat-icon style="font-size:18px;height:18px;width:18px;vertical-align:middle">search</mat-icon>
+        Go!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Category image grid ── -->
+<div class="home-container">
+  <ul class="category-grid">
+    <li *ngFor="let cat of categories; let i = index" class="category-grid-item">
+      <div class="category-img-wrap" (click)="searchByCategory(cat)" style="cursor:pointer">
+        <img [src]="getCategoryImage(i, cat.name)" class="category-img"
+             onerror="this.src='assets/img/categories/wheat.jpg'" [alt]="cat.name">
+        <div class="category-badge" [ngClass]="getBadgeClass(i)">{{ cat.name }}</div>
+      </div>
+      <div class="category-info">
+        <h3><a (click)="searchByCategory(cat)" style="cursor:pointer;color:inherit;text-decoration:none">{{ cat.name }}</a></h3>
+        <p style="color:#777;font-size:.85rem;margin:4px 0 0">{{ getCategoryDesc(cat.name) }}</p>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- ── Stats counter bar ── -->
+<div class="stats-bar">
+  <div class="home-container stats-row">
+    <div class="stat-item">
+      <span class="stat-number">10,000+</span>
+      <h4>Products</h4>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">5,000+</span>
+      <h4>Farmers</h4>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">1,500+</span>
+      <h4>Brokers</h4>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">400+</span>
+      <h4>Supermarkets</h4>
+    </div>
+  </div>
+</div>
+
+<!-- ── Top Categories + Popular Search ── -->
+<div class="home-container" style="padding-top:40px;padding-bottom:40px">
+  <div class="section-heading"><h2>Top Categories</h2></div>
+
+  <div class="top-categories-grid">
+
+    <!-- Column 1: Category links -->
+    <div>
+      <div class="cat-box-item" *ngFor="let p of popularProducts">
+        <div class="cat-box-icon" [style.background]="p.color">
+          <mat-icon style="color:#fff;font-size:20px;height:20px;width:20px">{{ p.icon }}</mat-icon>
+        </div>
+        <div>
+          <h3><a (click)="search()" style="cursor:pointer;color:#555;text-decoration:none">{{ p.name }}</a></h3>
+          <p style="color:#777;font-size:.82rem;margin:2px 0 0">{{ p.desc }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2: Featured products -->
+    <div>
+      <div class="featured-product-card" *ngFor="let p of featuredProducts | slice:0:4">
+        <img [src]="getImageUrl(p)" class="featured-product-img"
+             onerror="this.src='assets/img/farming/DSCN0393.JPG'" [alt]="p.name">
+        <div class="featured-product-info">
+          <h4 style="margin:0 0 2px;font-size:.9rem;font-weight:600">{{ p.name }}</h4>
+          <small style="color:#999">{{ p.category?.name }}</small>
+          <div style="color:#72c02c;font-weight:700;margin-top:4px">&#8377;{{ p.latestPrice?.price | number }}</div>
+          <a [routerLink]="['/search/product']" [queryParams]="{uniqueId: p.uniqueId}"
+             class="btn-view-details">View Details</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 3: Popular search / tags -->
+    <div class="popular-search-box">
+      <div style="text-align:center;margin-bottom:20px">
+        <mat-icon style="font-size:40px;height:40px;width:40px;color:#555">bar_chart</mat-icon>
+        <h2 style="font-size:1.1rem;font-weight:600;margin:8px 0 4px">Popular Search</h2>
+        <p style="color:#777;font-size:.85rem">Most searched categories on Bleugrain.</p>
+      </div>
+
+      <div *ngFor="let ps of popularSearch" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:500;margin-bottom:4px">
+          <span>{{ ps.name }}</span><span>{{ ps.pct }}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="ps.pct"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:6px">
+        <a *ngFor="let tag of tags" (click)="searchTag(tag)"
+           class="tag-pill" style="cursor:pointer">#{{ tag }}</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── CTA / call to action ── -->
+<div class="cta-section">
+  <h3>Ready to start trading?</h3>
+  <p>Join thousands of farmers, traders, and businesses on Bleugrain.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a routerLink="/register" class="cta-btn-primary">Get Started</a>
+    <a routerLink="/login" class="cta-btn-outline">Sign In</a>
+  </div>
+</div>

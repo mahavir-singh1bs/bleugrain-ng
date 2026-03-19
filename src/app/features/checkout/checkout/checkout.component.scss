@@ -1,0 +1,149 @@
+// ── Grain Cart page ───────────────────────────────────────────────────────
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+  align-items: flex-start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Cart items ────────────────────────────────────────────────────────────
+
+.cart-items {
+  overflow: hidden;
+}
+
+.cart-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+
+  &:last-child .cart-item__divider { display: none; }
+}
+
+.cart-item__divider {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: #f0f0f0;
+}
+
+.cart-item__img {
+  width: 80px;
+  height: 80px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+
+  @media (max-width: 480px) { width: 60px; height: 60px; }
+}
+
+.cart-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item__name {
+  font-size: .92rem;
+  font-weight: 600;
+  color: #444;
+  margin: 0 0 4px;
+}
+
+.cart-item__meta {
+  font-size: .8rem;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.cart-item__price {
+  font-size: .9rem;
+  font-weight: 700;
+  color: #72c02c;
+}
+
+.cart-item__per {
+  font-size: .75rem;
+  font-weight: 400;
+  color: #aaa;
+}
+
+.cart-item__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cart-item__subtotal {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #444;
+}
+
+.cart-item__remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 3px;
+  transition: color .15s, background .15s;
+
+  &:hover { color: #e53935; background: #fce4ec; }
+
+  mat-icon { font-size: 20px; height: 20px; width: 20px; }
+}
+
+// ── Order summary ─────────────────────────────────────────────────────────
+
+.cart-summary {
+  position: sticky;
+  top: 16px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .88rem;
+  color: #555;
+  padding: 8px 16px;
+
+  &--sub { color: #999; font-size: .82rem; }
+
+  &--total {
+    font-weight: 700;
+    font-size: .95rem;
+    color: #333;
+    padding: 10px 16px;
+  }
+}
+
+.summary-row__free {
+  color: #72c02c;
+  font-weight: 600;
+}
+
+.summary-divider {
+  height: 1px;
+  background: #eee;
+  margin: 4px 16px;
+}
+
+.summary-total-value {
+  font-size: 1.1rem;
+  color: #72c02c;
+}

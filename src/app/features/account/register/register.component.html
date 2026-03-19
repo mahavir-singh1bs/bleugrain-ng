@@ -1,0 +1,141 @@
+<div class="auth-split">
+
+  <!-- ── Left: green hero panel ───────────────────────── -->
+  <div class="auth-split__hero">
+    <div class="auth-split__hero-inner">
+      <a routerLink="/" class="auth-split__brand">
+        <img src="assets/img/logos/logo-two-bee-white-2-md.png" alt="Bleugrain" height="64">
+        <span class="auth-split__beta">Beta</span>
+      </a>
+
+      <h1>Join India's<br>Grain Revolution</h1>
+      <p>Register as a farmer, trader, broker or buyer and start trading directly with verified partners across India.</p>
+
+      <ul class="auth-split__features">
+        <li><mat-icon>check_circle</mat-icon> Free Registration — No Hidden Costs</li>
+        <li><mat-icon>check_circle</mat-icon> Sell Directly to Buyers Nationwide</li>
+        <li><mat-icon>check_circle</mat-icon> Realtime Bidding &amp; Price Discovery</li>
+        <li><mat-icon>check_circle</mat-icon> Secure Payments &amp; Delivery Tracking</li>
+      </ul>
+
+      <div class="auth-split__hero-stats">
+        <div><strong>10,000+</strong><span>Products</span></div>
+        <div><strong>5,000+</strong><span>Farmers</span></div>
+        <div><strong>400+</strong><span>Buyers</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right: form panel ─────────────────────────────── -->
+  <div class="auth-split__form">
+    <div class="auth-card auth-card--wide">
+
+      <!-- Breadcrumb -->
+      <div class="auth-card__breadcrumb">
+        <a routerLink="/">Home</a>
+        <span class="sep">/</span>
+        <span>Register</span>
+      </div>
+
+      <!-- Header -->
+      <div class="auth-card-header">
+        <img src="assets/img/logos/logo-two-bee-green-3-md.png" alt="Bleugrain" class="auth-logo">
+        <h2>Create Your Account</h2>
+        <p>Join thousands of farmers and traders on Bleugrain</p>
+      </div>
+
+      <!-- Error alert -->
+      <div *ngIf="error" class="auth-alert auth-alert--error">
+        <mat-icon>error_outline</mat-icon>{{ error }}
+      </div>
+
+      <form #regForm="ngForm" (ngSubmit)="register(regForm)">
+
+        <!-- Name row -->
+        <div class="auth-row">
+          <div class="auth-field">
+            <label>First Name</label>
+            <div class="auth-input-group">
+              <span class="auth-input-icon"><mat-icon>person_outline</mat-icon></span>
+              <input class="auth-input" name="firstName" [(ngModel)]="entity.firstName"
+                     placeholder="First name" required>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label>Last Name</label>
+            <div class="auth-input-group">
+              <input class="auth-input" name="lastName" [(ngModel)]="entity.lastName"
+                     placeholder="Last name" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Username -->
+        <div class="auth-field">
+          <label>Username</label>
+          <div class="auth-input-group">
+            <span class="auth-input-icon"><mat-icon>alternate_email</mat-icon></span>
+            <input class="auth-input" name="username" [(ngModel)]="entity.username"
+                   placeholder="Choose a username" required>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="auth-field">
+          <label>Email Address</label>
+          <div class="auth-input-group">
+            <span class="auth-input-icon"><mat-icon>email</mat-icon></span>
+            <input class="auth-input" type="email" name="emailAddress"
+                   [(ngModel)]="entity.emailAddress" placeholder="your@email.com" required>
+          </div>
+        </div>
+
+        <!-- Mobile -->
+        <div class="auth-field">
+          <label>Mobile Number</label>
+          <div class="auth-input-group">
+            <span class="auth-input-icon"><mat-icon>phone</mat-icon></span>
+            <input class="auth-input" type="tel" name="mobileNo"
+                   [(ngModel)]="entity.mobileNo" placeholder="+91 98765 43210">
+          </div>
+        </div>
+
+        <!-- Business Category -->
+        <div class="auth-field">
+          <label>I am a</label>
+          <div class="auth-input-group">
+            <span class="auth-input-icon"><mat-icon>business</mat-icon></span>
+            <select class="auth-input auth-select" name="businessCategory"
+                    [(ngModel)]="entity.businessCategory" required>
+              <option value="" disabled selected>Select your role</option>
+              <option *ngFor="let cat of businessCategories" [value]="cat">{{ cat | titlecase }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="auth-field">
+          <label>Password</label>
+          <div class="auth-input-group">
+            <span class="auth-input-icon"><mat-icon>lock_outline</mat-icon></span>
+            <input class="auth-input" type="password" name="password"
+                   [(ngModel)]="entity.password" placeholder="Min. 6 characters" required minlength="6">
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="auth-btn-primary" type="submit" [disabled]="loading">
+          <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+          <span>Create Account</span>
+        </button>
+
+      </form>
+
+      <p class="auth-footer-text">
+        Already have an account? <a routerLink="/login">Sign in here</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>

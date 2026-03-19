@@ -1,0 +1,276 @@
+<ng-container *ngIf="user$ | async as user">
+
+<div class="db-shell">
+
+  <!-- ══════════════════════════════════════════
+       LEFT SIDEBAR
+  ═══════════════════════════════════════════ -->
+  <aside class="db-sidebar">
+
+    <!-- Avatar + name -->
+    <div class="db-sidebar__profile">
+      <img class="db-sidebar__avatar"
+           [src]="user.defaultImage?.filepath || 'assets/img/avatars/default-avatar.png'"
+           onerror="this.src='assets/img/avatars/default-avatar.png'" alt="avatar">
+      <div class="db-sidebar__info">
+        <h4 class="db-sidebar__name">{{ user.firstName }} {{ user.lastName }}</h4>
+        <p class="db-sidebar__role">{{ user.group.roles?.[0]?.name | roleLabel }}</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="db-nav">
+      <a routerLink="/dashboard"         routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>dashboard</mat-icon> Dashboard
+      </a>
+      <a routerLink="/profile/me"        routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>person_outline</mat-icon> My Profile
+      </a>
+      <a *ngIf="isCompanyAdmin(user) || isAgent(user)"
+         routerLink="/profile/company"   routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>business</mat-icon> Company
+      </a>
+      <a *ngIf="hasProductsAccess(user)"
+         routerLink="/profile/products"  routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>inventory_2</mat-icon> My Products
+      </a>
+      <a *ngIf="hasDemandsAccess(user)"
+         routerLink="/profile/demands"   routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>assignment</mat-icon> My Demands
+      </a>
+      <a *ngIf="hasBidsAccess(user)"
+         routerLink="/profile/bids"      routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>gavel</mat-icon> My Bids
+      </a>
+      <a *ngIf="hasOrdersAccess(user)"
+         routerLink="/profile/orders"    routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>local_shipping</mat-icon> My Orders
+      </a>
+      <a *ngIf="hasWishlistAccess(user)"
+         routerLink="/wishlist"          routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>favorite_border</mat-icon> Wishlist
+      </a>
+      <a routerLink="/checkout"          routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>shopping_cart</mat-icon> Grain Cart
+      </a>
+      <a routerLink="/profile/reviews"   routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>star_border</mat-icon> Reviews
+      </a>
+      <a routerLink="/profile/settings"  routerLinkActive="db-nav__item--active" class="db-nav__item">
+        <mat-icon>settings</mat-icon> Settings
+      </a>
+    </nav>
+
+    <!-- Satisfaction bars -->
+    <div class="db-satisfaction">
+      <h5 class="db-satisfaction__title">Satisfaction</h5>
+      <div class="db-bar">
+        <div class="db-bar__label"><span>Customer Satisfaction</span><span>92%</span></div>
+        <div class="db-bar__track"><div class="db-bar__fill" style="width:92%"></div></div>
+      </div>
+      <div class="db-bar">
+        <div class="db-bar__label"><span>Product Quality</span><span>96%</span></div>
+        <div class="db-bar__track"><div class="db-bar__fill" style="width:96%"></div></div>
+      </div>
+      <div class="db-bar">
+        <div class="db-bar__label"><span>Delivery on Time</span><span>97%</span></div>
+        <div class="db-bar__track"><div class="db-bar__fill" style="width:97%"></div></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════ -->
+  <main class="db-content">
+
+    <!-- Welcome banner -->
+    <div class="db-welcome">
+      <div class="db-welcome__left">
+        <h2 class="db-welcome__greeting">Welcome back, {{ user.firstName }}!</h2>
+        <p class="db-welcome__sub">{{ user.businessCategory }} &middot; {{ user.group.roles?.[0]?.name | roleLabel }}</p>
+      </div>
+      <div class="db-welcome__search">
+        <input type="text" [(ngModel)]="keywords" (keyup.enter)="search()"
+               placeholder="Search products…" class="db-search-input">
+        <button (click)="search()" class="db-search-btn" type="button">
+          <mat-icon>search</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── ADMIN stat cards ─────────────────────────── -->
+    <ng-container *ngIf="isAdmin(user)">
+      <div class="db-stats">
+        <div class="db-stat db-stat--green">
+          <mat-icon class="db-stat__icon">people</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ (dashboard.totalAccounts || 0) + (dashboard.totalCompanies || 0) }}</span>
+            <span class="db-stat__label">Total Accounts</span>
+            <div class="db-stat__sub">
+              <span>Last week: {{ dashboard.totalAccountsLastWeek || 0 }}</span>
+              <span>Last month: {{ dashboard.totalAccountsLastMonth || 0 }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="db-stat db-stat--blue">
+          <mat-icon class="db-stat__icon">inventory_2</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalProducts || 0 }}</span>
+            <span class="db-stat__label">Total Products</span>
+            <div class="db-stat__sub">
+              <span>Last week: {{ dashboard.totalProductsLastWeek || 0 }}</span>
+              <span>Last month: {{ dashboard.totalProductsLastMonth || 0 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── COMPANY ADMIN / AGENT stat cards ─────────── -->
+    <ng-container *ngIf="isCompanyAdmin(user) || isAgent(user)">
+      <div class="db-stats">
+        <div class="db-stat db-stat--green">
+          <mat-icon class="db-stat__icon">group</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ (dashboard.totalFarmers || 0) + (dashboard.totalBrokers || 0) + (dashboard.totalRetailers || 0) }}</span>
+            <span class="db-stat__label">Total Users</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--blue">
+          <mat-icon class="db-stat__icon">local_shipping</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalOrders || 0 }}</span>
+            <span class="db-stat__label">Total Orders</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--orange">
+          <mat-icon class="db-stat__icon">inventory_2</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalProducts || 0 }}</span>
+            <span class="db-stat__label">My Products</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--teal">
+          <mat-icon class="db-stat__icon">assignment</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalDemands || 0 }}</span>
+            <span class="db-stat__label">My Demands</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── FARMER stat cards ─────────────────────────── -->
+    <ng-container *ngIf="isFarmer(user)">
+      <div class="db-stats">
+        <div class="db-stat db-stat--green">
+          <mat-icon class="db-stat__icon">inventory_2</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalProducts || 0 }}</span>
+            <span class="db-stat__label">My Products</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--blue">
+          <mat-icon class="db-stat__icon">favorite_border</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.contacts?.length || 0 }}</span>
+            <span class="db-stat__label">Contacts</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── BROKER / RETAILER stat cards ──────────────── -->
+    <ng-container *ngIf="isBrokerOrRetailer(user)">
+      <div class="db-stats">
+        <div class="db-stat db-stat--green">
+          <mat-icon class="db-stat__icon">inventory_2</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalProducts || 0 }}</span>
+            <span class="db-stat__label">My Products</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--blue">
+          <mat-icon class="db-stat__icon">local_shipping</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalOrders || 0 }}</span>
+            <span class="db-stat__label">My Orders</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--orange">
+          <mat-icon class="db-stat__icon">assignment</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.totalDemands || 0 }}</span>
+            <span class="db-stat__label">My Demands</span>
+          </div>
+        </div>
+        <div class="db-stat db-stat--teal">
+          <mat-icon class="db-stat__icon">people</mat-icon>
+          <div class="db-stat__body">
+            <span class="db-stat__value">{{ dashboard.contacts?.length || 0 }}</span>
+            <span class="db-stat__label">Contacts</span>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── Notes + Upcoming Events ─────────────────── -->
+    <div class="db-grid-2">
+
+      <!-- Notes -->
+      <div class="db-card">
+        <div class="db-card__header">
+          <mat-icon>sticky_note_2</mat-icon> Notes
+          <button class="db-card__action" title="Add note"><mat-icon>add</mat-icon></button>
+        </div>
+        <div class="db-card__body">
+          <p *ngIf="!dashboard.notes?.length" class="db-empty-msg">No notes yet.</p>
+          <div class="db-note" *ngFor="let note of dashboard.notes; let i = index"
+               [style.background]="noteColors[i % noteColors.length]">
+            <mat-icon class="db-note__icon">note</mat-icon>
+            <span>{{ note.content || note }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Events -->
+      <div class="db-card">
+        <div class="db-card__header">
+          <mat-icon>event</mat-icon> Upcoming Events
+        </div>
+        <div class="db-card__body">
+          <p *ngIf="!dashboard.upcomingEvents?.length" class="db-empty-msg">No upcoming events.</p>
+          <div class="db-event" *ngFor="let event of dashboard.upcomingEvents">
+            <mat-icon class="db-event__icon">calendar_today</mat-icon>
+            <span>{{ event.title || event.description || event }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="db-card db-card--mt" *ngIf="dashboard.recentActivities?.length">
+      <div class="db-card__header">
+        <mat-icon>history</mat-icon> Recent Activities
+      </div>
+      <div class="db-card__body db-activity-list">
+        <div class="db-activity" *ngFor="let act of dashboard.recentActivities">
+          <mat-icon class="db-activity__dot">circle</mat-icon>
+          <span>{{ act.description || act.message || act }}</span>
+          <span class="db-activity__time" *ngIf="act.dateCreated">{{ act.dateCreated | date:'short' }}</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</ng-container>
+
+<!-- Loading state (before user$ emits) -->
+<div *ngIf="loading" class="pg-loading">
+  <mat-spinner diameter="48"></mat-spinner>
+</div>

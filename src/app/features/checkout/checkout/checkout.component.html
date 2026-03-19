@@ -1,0 +1,108 @@
+<!-- Breadcrumb -->
+<div class="pg-breadcrumb">
+  <div class="pg-container">
+    <a routerLink="/">Home</a>
+    <span class="sep">›</span>
+    <span>Grain Cart</span>
+  </div>
+</div>
+
+<div class="pg-body">
+  <div class="pg-container">
+
+    <!-- Page header -->
+    <div class="pg-header">
+      <div class="pg-header__title">
+        <mat-icon class="pg-header__icon">shopping_cart</mat-icon>
+        <h2>Grain Cart</h2>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="pg-loading">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+
+    <ng-container *ngIf="!loading">
+
+      <!-- Empty state -->
+      <div *ngIf="!(cart.items?.length)" class="pg-empty">
+        <mat-icon class="pg-empty__icon">remove_shopping_cart</mat-icon>
+        <p>Your cart is empty.</p>
+        <a routerLink="/search/grid/product/all" class="pg-btn-primary pg-btn-primary--inline">
+          Browse Products
+        </a>
+      </div>
+
+      <!-- Cart layout: items + summary -->
+      <div *ngIf="cart.items?.length" class="cart-layout">
+
+        <!-- Items panel -->
+        <div class="cart-items pg-card">
+          <div class="pg-card__header">
+            Items
+            <span class="pg-badge">{{ cart.items.length }}</span>
+          </div>
+
+          <div class="cart-item" *ngFor="let item of cart.items; let last = last">
+            <img class="cart-item__img"
+                 [src]="getImageUrl(item)"
+                 onerror="this.src='assets/img/farming/DSCN0393.JPG'"
+                 [alt]="item.product?.name">
+
+            <div class="cart-item__body">
+              <h3 class="cart-item__name">{{ item.product?.name }}</h3>
+              <div class="cart-item__meta">
+                Qty: {{ item.quantity }} {{ item.product?.quantity?.unit }}
+              </div>
+              <div class="cart-item__price">
+                &#8377;{{ item.product?.latestPrice?.price | number }}
+                <span class="cart-item__per" *ngIf="item.product?.quantity?.unit">
+                  / {{ item.product?.quantity?.unit }}
+                </span>
+              </div>
+            </div>
+
+            <div class="cart-item__right">
+              <span class="cart-item__subtotal">
+                &#8377;{{ (item.product?.latestPrice?.price || 0) * item.quantity | number }}
+              </span>
+              <button class="cart-item__remove" (click)="removeItem(item)" matTooltip="Remove">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <div class="cart-item__divider" *ngIf="!last"></div>
+          </div>
+        </div>
+
+        <!-- Order summary panel -->
+        <div class="cart-summary pg-card">
+          <div class="pg-card__header">Order Summary</div>
+
+          <div class="summary-row">
+            <span>Items ({{ cart.totalItems || cart.items.length }})</span>
+            <span>&#8377;{{ getTotal() | number }}</span>
+          </div>
+          <div class="summary-row summary-row--sub">
+            <span>Shipping</span>
+            <span class="summary-row__free">Free</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row summary-row--total">
+            <span>Total</span>
+            <span class="summary-total-value">&#8377;{{ getTotal() | number }}</span>
+          </div>
+
+          <button class="pg-btn-primary pg-btn-primary--block">
+            <mat-icon>credit_card</mat-icon>
+            Proceed to Checkout
+          </button>
+        </div>
+
+      </div>
+    </ng-container>
+  </div>
+</div>

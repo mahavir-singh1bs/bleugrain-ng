@@ -1,0 +1,198 @@
+// ── Wishlist page ─────────────────────────────────────────────────────────
+
+// Product grid
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 340px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Product card
+.wl-card {
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow .18s;
+
+  &:hover { box-shadow: 0 4px 16px rgba(0,0,0,.13); }
+}
+
+.wl-card__img-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.wl-card__img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+
+  @media (max-width: 480px) { height: 120px; }
+}
+
+.wl-card__badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(114,192,44,.88);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.wl-card__body {
+  flex: 1;
+  padding: 12px 14px 8px;
+}
+
+.wl-card__name {
+  font-size: .92rem;
+  font-weight: 600;
+  color: #444;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-card__qty {
+  font-size: .78rem;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.wl-card__price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #72c02c;
+}
+
+.wl-card__unit {
+  font-size: .75rem;
+  font-weight: 400;
+  color: #aaa;
+}
+
+.wl-card__seller {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .76rem;
+  color: #888;
+  margin-top: 6px;
+}
+
+.wl-card__seller-icon {
+  font-size: 14px;
+  height: 14px;
+  width: 14px;
+}
+
+.wl-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.wl-card__btn {
+  flex: 1;
+  height: 36px;
+  font-size: .8rem;
+  padding: 0 10px;
+  mat-icon { font-size: 16px; height: 16px; width: 16px; }
+}
+
+.wl-card__remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 3px;
+  transition: color .15s, background .15s;
+
+  &:hover { color: #e53935; background: #fce4ec; }
+
+  mat-icon { font-size: 20px; height: 20px; width: 20px; }
+}
+
+// Demands list
+.demand-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.demand-row {
+  background: #fff;
+  border-radius: 5px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.07);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.demand-row__icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f1f8e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.demand-row__icon {
+  color: #72c02c;
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+.demand-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.demand-row__name {
+  font-size: .9rem;
+  font-weight: 600;
+  color: #444;
+  margin: 0 0 3px;
+}
+
+.demand-row__meta {
+  display: flex;
+  gap: 16px;
+  font-size: .8rem;
+  color: #888;
+}
+
+.demand-row__price {
+  color: #e65100;
+  font-weight: 600;
+}
